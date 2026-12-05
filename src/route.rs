@@ -38,21 +38,20 @@ async fn handle_logout(
     State(pool): State<PgPool>,
     mut jar: CookieJar,
 ) -> Result<impl IntoResponse, ApiError> {
-    let cookie_value = jar
-        .get("session_id")
-        .map(|cookie| cookie.value_trimmed().to_owned());
+    if verify_if_cookie_exist(&jar, "session_id") {
+        let cookie_value = jar
+            .get("session_id")
+            .map(|cookie| cookie.value_trimmed().to_owned());
 
-    let Some(cookie_value) = cookie_value else {
-        return Err(ApiError::InternalError);
-    };
+        sqlx::query("DELETE FROM Sessions WHERE token_hash = $1")
+            .bind(cookie_value)
+            .execute(&pool)
+            .await
+            .map_err(|_| ApiError::InternalError)?;
 
-    sqlx::query("DELETE FROM Sessions WHERE token_hash = $1")
-        .bind(cookie_value)
-        .execute(&pool)
-        .await
-        .map_err(|_| ApiError::InternalError)?;
+        jar = jar.remove("session_id");
+    }
 
-    jar = jar.remove("session_id");
     Ok((jar, Redirect::to("/login").into_response()))
 }
 
