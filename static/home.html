@@ -26,7 +26,6 @@
       min-height: 100vh;
     }
 
-    /* ---------- Barre de navigation ---------- */
     header {
       display: flex;
       align-items: center;
@@ -67,7 +66,6 @@
     button.logout { background: transparent; border: 1px solid var(--border); color: var(--muted); }
     button.logout:hover { border-color: var(--danger); color: var(--danger); background: transparent; }
 
-    /* ---------- Contenu ---------- */
     main { max-width: 1000px; margin: 0 auto; padding: 40px 24px; }
 
     .hero { margin-bottom: 36px; }
@@ -157,7 +155,6 @@
   <script>
     const $ = (id) => document.getElementById(id);
 
-    // --- Salutation selon l'heure ---
     function greeting() {
       const h = new Date().getHours();
       if (h < 6)  return "Bonne nuit";
@@ -165,7 +162,6 @@
       return "Bonsoir";
     }
 
-    // --- Horloge et date ---
     function tick() {
       const now = new Date();
       $("clock").textContent = now.toLocaleTimeString("fr-FR");
@@ -176,8 +172,6 @@
     tick();
     setInterval(tick, 1000);
 
-    // --- Chargement de l'utilisateur connecté ---
-    // /me renvoie le prénom en texte brut, ou 401 si la session est invalide
     async function loadUser() {
       try {
         const res = await fetch("/me");
@@ -198,8 +192,6 @@
         $("error").textContent = "Impossible de charger votre profil.";
       }
     }
-
-    // --- Déconnexion ---
     $("logout").addEventListener("click", async () => {
       await fetch("/logout", { method: "POST" });
       window.location.href = "/login";
