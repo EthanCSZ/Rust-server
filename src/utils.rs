@@ -14,3 +14,9 @@ pub fn hash_passwd(password: &String) -> Result<String, ApiError> {
 
     Ok(hashed_password)
 }
+
+pub fn verify_if_cookie_exist(jar: &CookieJar, cookie_name: &str) -> bool {
+    let cookie_value = jar.get(cookie_name);
+
+    cookie_value.is_some()
+}
