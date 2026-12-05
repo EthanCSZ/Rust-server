@@ -8,11 +8,30 @@ pub fn new_app(pool: Pool<Postgres>) -> Router {
         .route("/register", get(register_page).post(handle_register))
         .route("/home", get(home_page))
         .route("/logout", post(handle_logout))
+        .route("/me", get(handle_me))
         .with_state(pool)
 }
 
 async fn root_handler() -> &'static str {
     "Hello from axum"
+}
+
+async fn handle_me(State(pool): State<PgPool>, jar: CookieJar) -> Result<Json<UserInfo>, ApiError> {
+    if verify_if_cookie_exist(&jar, "session_id") {
+        let cookie_value = jar
+            .get("session_id")
+            .map(|cookie| cookie.value_trimmed().to_owned());
+
+        let user_info: UserInfo = sqlx::query_as("SELECT name, lastname, email FROM Sessions  INNER JOIN Users ON Sessions.user_id = Users.id WHERE token_hash = $1")
+        .bind(cookie_value)
+        .fetch_one(&pool)
+        .await
+        .map_err(|_| ApiError::NotFound)?;
+
+        Ok(Json(user_info))
+    } else {
+        Err(ApiError::Unauthorized)
+    }
 }
 
 async fn handle_logout(
