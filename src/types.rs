@@ -1,3 +1,5 @@
+use serde::Serialize;
+
 use crate::prelude::*;
 
 #[derive(Debug)]
@@ -37,4 +39,10 @@ pub struct RegisterUserInfo {
     pub lastname: String,
     pub email: String,
     pub password: String,
+}
+
+#[derive(Deserialize, Serialize, sqlx::FromRow)]
+pub struct UserInfo {
+    pub name: String,
+    pub lastname: String,
 }
