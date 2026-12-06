@@ -46,3 +46,18 @@ pub struct UserInfo {
     pub name: String,
     pub lastname: String,
 }
+#[derive(Deserialize)]
+pub struct Config {
+    pub server_config: ServerConfiguration,
+    pub db_config: DatabaseConfiguration,
+}
+#[derive(Deserialize)]
+pub struct ServerConfiguration {
+    pub ip: Ipv4Addr,
+    pub port: u16,
+}
+#[derive(Deserialize)]
+pub struct DatabaseConfiguration {
+    pub url: String,
+    pub max_connections: u32,
+}
