@@ -8,17 +8,18 @@ use prelude::*;
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    dotenvy::dotenv().ok();
-    let db_url = std::env::var("DATABASE_URL").expect("No DATABASE_URL found.");
+    let config = load_config()?;
+
     let pool = PgPoolOptions::new()
-        .max_connections(5)
-        .connect(&db_url)
+        .max_connections(config.db_config.max_connections)
+        .connect(&config.db_config.url)
         .await?;
 
     println!("Database connected");
     let app = new_app(pool);
 
-    let server_socket: SocketAddrV4 = "127.0.0.1:8080".parse().unwrap();
+    let server_socket: SocketAddrV4 =
+        SocketAddrV4::new(config.server_config.ip, config.server_config.port);
     let listener = TcpListener::bind(server_socket).await?;
 
     axum::serve(listener, app).await?;
