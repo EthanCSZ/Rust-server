@@ -19,3 +19,10 @@ pub fn verify_if_cookie_exist(jar: &CookieJar, cookie_name: &str) -> bool {
     let cookie_value = jar.get(cookie_name);
     cookie_value.is_some()
 }
+
+pub fn load_config() -> Result<Config, Box<dyn std::error::Error>> {
+    let data = std::fs::read_to_string("../config/config.toml")?;
+    let config: Config = toml::from_str(&data)?;
+
+    Ok(config)
+}
