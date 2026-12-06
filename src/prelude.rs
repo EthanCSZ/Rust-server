@@ -20,5 +20,5 @@ pub use rand::Rng;
 pub use serde::Deserialize;
 pub use serde_json::json;
 pub use sqlx::{PgPool, Pool, Postgres, Row, postgres::PgPoolOptions};
-pub use std::net::SocketAddrV4;
+pub use std::net::{Ipv4Addr, SocketAddrV4};
 pub use tokio::net::TcpListener;
