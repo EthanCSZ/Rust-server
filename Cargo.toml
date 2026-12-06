@@ -21,3 +21,4 @@ sqlx = { version = "0.9.1", features = [
   "time",
 ] }
 tokio = { version = "1.54.1", features = ["full"] }
+toml = "1.2.3"
