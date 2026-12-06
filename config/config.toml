@@ -1,0 +1,7 @@
+[server_config]
+ip = "127.0.0.1"
+port = 8080
+
+[db_config]
+url = "postgres://user:secret@localhost:5432/rustDB"
+max_connections = 10
