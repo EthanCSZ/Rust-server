@@ -1,5 +1,3 @@
-use serde::Serialize;
-
 use crate::prelude::*;
 
 #[derive(Debug)]
@@ -50,14 +48,20 @@ pub struct UserInfo {
 pub struct Config {
     pub server_config: ServerConfiguration,
     pub db_config: DatabaseConfiguration,
+    pub cert_config: CertConfiguration,
 }
 #[derive(Deserialize)]
 pub struct ServerConfiguration {
-    pub ip: Ipv4Addr,
+    pub ip: IpAddr,
     pub port: u16,
 }
 #[derive(Deserialize)]
 pub struct DatabaseConfiguration {
     pub url: String,
     pub max_connections: u32,
+}
+#[derive(Deserialize)]
+pub struct CertConfiguration {
+    pub cert_path: String,
+    pub key_path: String,
 }
