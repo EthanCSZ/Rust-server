@@ -5,3 +5,7 @@ port = 8080
 [db_config]
 url = "postgres://user:secret@localhost:5432/rustDB"
 max_connections = 10
+
+[cert_config]
+cert_path = "config/cert.pem"
+key_path = "config/key.pem"
