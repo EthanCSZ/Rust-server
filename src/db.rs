@@ -72,7 +72,7 @@ pub async fn store_cookie_to_db(
     user_id: i32,
 ) -> Result<(), ApiError> {
     sqlx::query("INSERT INTO Sessions (token_hash, user_id, expires_at) VALUES ($1 ,$2 ,$3)")
-        .bind(cookie.value())
+        .bind(hash_token(cookie.value()))
         .bind(user_id)
         .bind(cookie.expires_datetime())
         .execute(pool)
@@ -89,10 +89,16 @@ pub async fn verify_session_cookie(pool: &PgPool, jar: &CookieJar) -> Result<boo
     let cookie_value: Option<String> = jar
         .get("session_id")
         .map(|cookie| cookie.value_trimmed().to_owned());
-    let row = sqlx::query("SELECT * FROM Sessions  INNER JOIN Users ON Sessions.user_id = Users.id WHERE token_hash = $1")
-        .bind(cookie_value).fetch_optional(pool)
-        .await
-        .map_err(|_| ApiError::InternalError)?;
+    let row = sqlx::query(
+        "SELECT * FROM Sessions INNER JOIN Users ON Sessions.user_id = Users.id WHERE token_hash = $1",
+    )
+    .bind(hash_token(&cookie_value.unwrap_or("-1".to_string())))
+    .fetch_optional(pool)
+    .await
+    .map_err(|error| match error {
+        sqlx::Error::RowNotFound => ApiError::NotFound,
+        _ => ApiError::InternalError
+    })?;
 
     if row.is_none() {
         return Ok(false);

@@ -16,8 +16,10 @@ async fn handle_me(State(pool): State<PgPool>, jar: CookieJar) -> Result<Json<Us
             .get("session_id")
             .map(|cookie| cookie.value_trimmed().to_owned());
 
-        let user_info: UserInfo = sqlx::query_as("SELECT name, lastname, email FROM Sessions  INNER JOIN Users ON Sessions.user_id = Users.id WHERE token_hash = $1")
-        .bind(cookie_value)
+        let user_info: UserInfo = sqlx::query_as(
+            "SELECT name, lastname, email FROM Sessions INNER JOIN Users ON Sessions.user_id = Users.id WHERE token_hash = $1",
+        )
+        .bind(hash_token(&cookie_value.unwrap_or("-1".to_string())))
         .fetch_one(&pool)
         .await
         .map_err(|_| ApiError::NotFound)?;
@@ -38,7 +40,7 @@ async fn handle_logout(
             .map(|cookie| cookie.value_trimmed().to_owned());
 
         sqlx::query("DELETE FROM Sessions WHERE token_hash = $1")
-            .bind(cookie_value)
+            .bind(hash_token(&cookie_value.unwrap_or("-1".to_string())))
             .execute(&pool)
             .await
             .map_err(|_| ApiError::InternalError)?;
