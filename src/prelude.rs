@@ -13,7 +13,7 @@ pub use axum::{
 pub use axum_extra::extract::cookie::CookieJar;
 pub use axum_server::tls_rustls::RustlsConfig;
 pub use cookie::{
-    Cookie,
+    Cookie, SameSite,
     time::{Duration, OffsetDateTime},
 };
 pub use rand::Rng;
