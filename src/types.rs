@@ -43,6 +43,7 @@ pub struct RegisterUserInfo {
 pub struct UserInfo {
     pub name: String,
     pub lastname: String,
+    pub email: String,
 }
 #[derive(Deserialize)]
 pub struct Config {
