@@ -46,7 +46,7 @@ A basic web server written in **Rust** with [axum](https://github.com/tokio-rs/a
 | `POST` | `/login` | Sends email and password to the server. If correct, creates a session and redirects to `/home` |
 | `GET` | `/register` | Gives `register.html` |
 | `POST` | `/register` | Sends name, lastname, email and password to the server and creates a new user |
-| `GET` | `/home` | Sends `home.html` if the session is valid, otherwise redirects to `/login` |
+| `GET` | `/` | Sends `home.html` if the session is valid, otherwise redirects to `/login` |
 | `GET` | `/me` | Returns name, lastname and email of the logged-in user as JSON |
 | `POST` | `/logout` | Deletes the session and the cookie of the logged-in user and redirects to `/login` |
 
