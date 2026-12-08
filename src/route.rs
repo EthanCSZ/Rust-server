@@ -2,18 +2,12 @@ use crate::prelude::*;
 
 pub fn new_app(pool: Pool<Postgres>) -> Router {
     Router::new()
-        .route("/", get(root_handler))
-        .route("/user/{id}", get(user_handler))
+        .route("/", get(home_page))
         .route("/login", get(login_page).post(handle_login))
         .route("/register", get(register_page).post(handle_register))
-        .route("/home", get(home_page))
         .route("/logout", post(handle_logout))
         .route("/me", get(handle_me))
         .with_state(pool)
-}
-
-async fn root_handler() -> &'static str {
-    "Hello from axum"
 }
 
 async fn handle_me(State(pool): State<PgPool>, jar: CookieJar) -> Result<Json<UserInfo>, ApiError> {
@@ -55,28 +49,6 @@ async fn handle_logout(
     Ok((jar, Redirect::to("/login").into_response()))
 }
 
-async fn user_handler(
-    State(pool): State<PgPool>,
-    Path(id): Path<String>,
-) -> Result<String, ApiError> {
-    let safe_id: i32 = id
-        .parse()
-        .map_err(|_| ApiError::InvalidInput("ID must be a number".to_string()))?;
-
-    let user = sqlx::query("SELECT id, name, lastname, email FROM Users WHERE id = $1")
-        .bind(safe_id)
-        .fetch_one(&pool)
-        .await
-        .map_err(|error| match error {
-            sqlx::Error::RowNotFound => ApiError::NotFound,
-            _ => ApiError::InternalError,
-        })?;
-
-    let name: String = user.get("name");
-
-    Ok(name)
-}
-
 async fn login_page() -> Html<&'static str> {
     Html(include_str!("../static/login.html"))
 }
@@ -100,7 +72,7 @@ async fn handle_login(
     Json(login_user_info): Json<LoginUserInfo>,
 ) -> Result<impl IntoResponse, ApiError> {
     if verify_session_cookie(&pool, &jar).await? {
-        return Ok((jar, Redirect::to("/home")));
+        return Ok((jar, Redirect::to("/")));
     }
 
     if user_exist_from_email(&pool, &login_user_info.email).await?
@@ -114,7 +86,7 @@ async fn handle_login(
         store_cookie_to_db(&pool, &cookie, user_id).await?;
         jar = jar.add(cookie);
 
-        Ok((jar, Redirect::to("/home")))
+        Ok((jar, Redirect::to("/")))
     } else {
         Err(ApiError::Unauthorized)
     }
