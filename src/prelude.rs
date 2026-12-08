@@ -5,7 +5,7 @@ pub use crate::utils::*;
 pub use argon2::{Argon2, PasswordHash, PasswordHasher, PasswordVerifier};
 pub use axum::{
     Json, Router,
-    extract::{Path, State},
+    extract::State,
     http::StatusCode,
     response::{Html, IntoResponse, Redirect},
     routing::{get, post},
