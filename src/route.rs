@@ -82,6 +82,10 @@ async fn handle_login(
         let token = generate_token();
         let cookie = Cookie::build(("session_id", token))
             .expires(OffsetDateTime::now_utc() + Duration::hours(1))
+            .secure(true)
+            .http_only(true)
+            .same_site(SameSite::Strict)
+            .path("/")
             .build();
         store_cookie_to_db(&pool, &cookie, user_id).await?;
         jar = jar.add(cookie);
