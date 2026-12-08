@@ -19,5 +19,6 @@ pub use cookie::{
 pub use rand::Rng;
 pub use serde::{Deserialize, Serialize};
 pub use serde_json::json;
+pub use sha2::{Digest, Sha256};
 pub use sqlx::{PgPool, Pool, Postgres, Row, postgres::PgPoolOptions};
 pub use std::net::{IpAddr, SocketAddr};
