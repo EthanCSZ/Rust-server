@@ -100,9 +100,11 @@ pub async fn verify_session_cookie(pool: &PgPool, jar: &CookieJar) -> Result<boo
         _ => ApiError::InternalError
     })?;
 
-    if row.is_none() {
-        return Ok(false);
+    match row {
+        None => Ok(false),
+        Some(row) => {
+            let expires_date: OffsetDateTime = row.get("expires_at");
+            Ok(expires_date >= OffsetDateTime::now_utc())
+        }
     }
-    let expires_date: OffsetDateTime = row.unwrap().get("expires_at");
-    Ok(expires_date >= OffsetDateTime::now_utc())
 }
